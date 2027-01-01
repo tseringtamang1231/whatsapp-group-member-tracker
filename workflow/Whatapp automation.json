@@ -1,0 +1,234 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "groups"
+        ]
+      },
+      "id": "0d5b58e1-d163-4480-8508-03678765268b",
+      "name": "Whapi Trigger",
+      "type": "n8n-nodes-whapi.whapiTrigger",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        -208
+      ],
+      "webhookId": "b4fb9efc-9fb8-4330-bab6-e41d9a3c7cd4",
+      "credentials": {
+        "whapiChannelApi": {
+          "id": "m2xKCb4P3Ay8GohQ",
+          "name": "Whapi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "efa52bd0-342a-4047-8e97-f6faf866fb3e",
+              "leftValue": "={{ $json.event.type }}",
+              "rightValue": "groups",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a1f5ff17-7323-469b-9cb7-c38d5c36f2f6",
+              "leftValue": "={{ $json.groups_participants[0].action }}",
+              "rightValue": "add",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ea20c4c5-0740-40f2-b017-14f25a8dfc48",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -720,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "91e2f44f-b59b-443c-afb5-d9409de74390",
+              "name": "participant_id",
+              "value": "={{ $('Whapi Trigger').item.json.groups_participants[0].participants[0].replace('@s.whatsapp.net', '') }}",
+              "type": "string"
+            },
+            {
+              "id": "c21a5c07-7393-41d9-99bf-ed61c3050c64",
+              "name": "groups_id",
+              "value": "={{ $('Whapi Trigger').item.json.groups_participants[0].group_id.replace('@g.us', '') }}",
+              "type": "string"
+            },
+            {
+              "id": "c55c050a-386f-4fdd-921d-2bbf43fed73b",
+              "name": "joined_via",
+              "value": "={{ $('Whapi Trigger').item.json.groups_participants[0].performed_by }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2424947c-1ead-4707-9928-31b6025145ae",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -432,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1kr3ukwHcXciRvVWkQUkllzxKVwjqhJzDgAF8_HVcXXs",
+          "mode": "list",
+          "cachedResultName": "whatapp automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kr3ukwHcXciRvVWkQUkllzxKVwjqhJzDgAF8_HVcXXs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kr3ukwHcXciRvVWkQUkllzxKVwjqhJzDgAF8_HVcXXs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "participant_id": "={{ $json.participant_id }}",
+            "groups_id": "={{ $json.groups_id }}",
+            "joined_via": "={{ $json.joined_via }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "participant_id",
+              "displayName": "participant_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "groups_id",
+              "displayName": "groups_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "joined_via",
+              "displayName": "joined_via",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6effe07e-2306-48ff-9d39-4278c80a274d",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -192,
+        -224
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FNvCgTn0NCzhP7OZ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Whapi Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "versionId": "d66760c4-4b11-4025-a3a2-21c8faf40e57",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "31ba77aa0cfd5885c6379117e3b06e981a28a62d3d6dc8e88112667bbe8c5c88"
+  },
+  "nodeGroups": [],
+  "id": "GYRVKw6Dbk75QBHP",
+  "tags": []
+}
